@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>냉장고 재료 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Lato', -apple-system, sans-serif;
+  background: #F2F0EB;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 0 0 40px;
+}
+.app { width: 100%; max-width: 430px; }
+
+/* ── Hero ── */
+.hero {
+  background: #1E3932;
+  color: #fff;
+  padding: 48px 28px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%;
+  transform: translateX(-50%);
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: rgba(0,112,74,0.18);
+}
+.hero-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.hero h1 {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.hero p {
+  font-size: 14px;
+  color: #D4E9E2;
+  position: relative;
+}
+.hero-line {
+  width: 40px;
+  height: 3px;
+  background: #CBA258;
+  border-radius: 2px;
+  margin: 14px auto 0;
+}
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  margin: 14px 16px 0;
+  border-radius: 16px;
+  padding: 20px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(30,57,50,0.07);
+}
+.section-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #00704A;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+
+/* ── Inputs ── */
+.input-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.input-group input[type="text"] {
+  flex: 1;
+  min-width: 100px;
+  border: 1.5px solid #D4E9E2;
+  border-radius: 50px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-family: 'Lato', sans-serif;
+  background: #F2F0EB;
+  color: #1E3932;
+  outline: none;
+}
+.input-group input[type="date"] {
+  flex: 0 0 145px;
+  border: 1.5px solid #D4E9E2;
+  border-radius: 50px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: 'Lato', sans-serif;
+  background: #F2F0EB;
+  color: #1E3932;
+  outline: none;
+}
+.input-group input:focus { border-color: #00704A; background: #fff; }
+.btn-add {
+  background: #00704A;
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.btn-add:hover { background: #005c3b; }
+.error-msg {
+  color: #c0392b;
+  font-size: 12px;
+  margin-top: 10px;
+  display: none;
+  padding-left: 8px;
+}
+
+/* ── Summary stats ── */
+.summary { display: flex; gap: 8px; margin-bottom: 14px; }
+.stat {
+  flex: 1;
+  background: #F2F0EB;
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-num { font-size: 24px; font-weight: 900; color: #1E3932; }
+.stat-label { font-size: 10px; color: #5f7c74; margin-top: 2px; font-weight: 700; letter-spacing: 0.05em; }
+.stat.s-urgent .stat-num { color: #c0392b; }
+.stat.s-soon .stat-num { color: #CBA258; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #F2F0EB; border-radius: 50px; padding: 4px; }
+.tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  color: #5f7c74;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.tab.active { background: #fff; color: #1E3932; box-shadow: 0 1px 4px rgba(30,57,50,0.12); }
+
+/* ── Item list ── */
+.item-list { display: flex; flex-direction: column; gap: 8px; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F2F0EB;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.item-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.item-dot.urgent { background: #c0392b; }
+.item-dot.soon   { background: #CBA258; }
+.item-dot.ok     { background: #00704A; }
+.item-info { flex: 1; min-width: 0; }
+.item-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1E3932;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item-date { font-size: 11px; color: #5f7c74; margin-top: 2px; }
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 50px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.badge-urgent { background: #fdecea; color: #c0392b; }
+.badge-soon   { background: #fef9ec; color: #a07820; }
+.badge-ok     { background: #D4E9E2; color: #00704A; }
+.btn-del {
+  background: none;
+  border: none;
+  color: #b0c4bc;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+.btn-del:hover { color: #c0392b; }
+.empty {
+  text-align: center;
+  color: #b0c4bc;
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+/* ── Data buttons ── */
+.actions { display: flex; gap: 8px; }
+.btn-sec {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid #D4E9E2;
+  color: #1E3932;
+  border-radius: 50px;
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s;
+}
+.btn-sec:hover { background: #D4E9E2; }
+
+/* ── Footer ── */
+footer {
+  background: #1E3932;
+  margin: 14px 16px 0;
+  border-radius: 16px;
+  padding: 22px 24px;
+  color: #D4E9E2;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(212,233,226,0.15);
+}
+.footer-brand-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #CBA258;
+}
+.footer-brand-name { font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.08em; text-transform: uppercase; }
+.footer-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5f9e8a; margin-bottom: 8px; }
+.footer-row { display: flex; gap: 10px; font-size: 13px; line-height: 2; }
+.footer-key { color: #5f9e8a; min-width: 52px; font-weight: 700; }
+.footer-val { color: #D4E9E2; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-icon">🌿</div>
+    <h1>냉장고 재료 관리</h1>
+    <p>유통기한을 입력하면 만료 임박 재료를 알려드려요</p>
+    <div class="hero-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">재료 추가</div>
+    <div class="input-group">
+      <input type="text" id="inp-name" placeholder="재료명 (예: 우유)" maxlength="30">
+      <input type="date" id="inp-date">
+      <button class="btn-add" id="btn-add">+ 추가</button>
+    </div>
+    <div class="error-msg" id="inp-error"></div>
+  </div>
+
+  <div class="card">
+    <div class="summary" id="summary"></div>
+    <div class="tabs">
+      <button class="tab active" id="tab-all">전체</button>
+      <button class="tab" id="tab-urgent">만료임박</button>
+      <button class="tab" id="tab-soon">주의</button>
+    </div>
+    <div class="item-list" id="list"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">데이터</div>
+    <div class="actions">
+      <button class="btn-sec" id="btn-export">JSON 내보내기</button>
+      <label class="btn-sec" style="cursor:pointer;">
+        JSON 불러오기
+        <input type="file" id="inp-file" accept=".json" style="display:none">
+      </label>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-brand">
+      <div class="footer-brand-dot"></div>
+      <span class="footer-brand-name">Pantry Manager</span>
+    </div>
+    <div class="footer-label">제작 정보</div>
+    <div class="footer-row"><span class="footer-key">제작</span><span class="footer-val">조선아</span></div>
+    <div class="footer-row"><span class="footer-key">연락처</span><span class="footer-val">010-0000-0000</span></div>
+    <div class="footer-row"><span class="footer-key">이메일</span><span class="footer-val">withsuna1967@naver.com</span></div>
+  </footer>
+
+</div>
+<script>
+var STORAGE_KEY = 'pantry_items';
+var items = [];
+var currentTab = 'all';
+
+try {
+  var stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) items = JSON.parse(stored);
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+}
+
+function daysLeft(dateStr) {
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(dateStr) - today) / 86400000);
+}
+
+function getStatus(days) {
+  if (days <= 3) return 'urgent';
+  if (days <= 7) return 'soon';
+  return 'ok';
+}
+
+function badgeLabel(days) {
+  if (days < 0) return '만료됨';
+  if (days === 0) return 'D-Day';
+  if (days <= 3) return 'D-' + days + ' 만료임박';
+  if (days <= 7) return 'D-' + days + ' 주의';
+  return 'D-' + days + ' 여유';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  var list = document.getElementById('list');
+  var summary = document.getElementById('summary');
+  var urgent = 0, soon = 0;
+  for (var i = 0; i < items.length; i++) {
+    var st = getStatus(daysLeft(items[i].date));
+    if (st === 'urgent') urgent++;
+    else if (st === 'soon') soon++;
+  }
+
+  summary.innerHTML =
+    '<div class="stat s-urgent"><div class="stat-num">' + urgent + '</div><div class="stat-label">만료임박</div></div>' +
+    '<div class="stat s-soon"><div class="stat-num">' + soon + '</div><div class="stat-label">주의</div></div>' +
+    '<div class="stat"><div class="stat-num">' + items.length + '</div><div class="stat-label">전체</div></div>';
+
+  var filtered = items.slice();
+  if (currentTab === 'urgent') {
+    filtered = filtered.filter(function(x) { return getStatus(daysLeft(x.date)) === 'urgent'; });
+  } else if (currentTab === 'soon') {
+    filtered = filtered.filter(function(x) { return getStatus(daysLeft(x.date)) === 'soon'; });
+  }
+  filtered.sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">재료가 없습니다</div>';
+    return;
+  }
+
+  var html = '';
+  for (var j = 0; j < filtered.length; j++) {
+    var item = filtered[j];
+    var days = daysLeft(item.date);
+    var status = getStatus(days);
+    html +=
+      '<div class="item">' +
+        '<div class="item-dot ' + status + '"></div>' +
+        '<div class="item-info">' +
+          '<div class="item-name">' + escHtml(item.name) + '</div>' +
+          '<div class="item-date">' + item.date + '</div>' +
+        '</div>' +
+        '<span class="badge badge-' + status + '">' + badgeLabel(days) + '</span>' +
+        '<button class="btn-del" data-id="' + item.id + '" title="삭제">×</button>' +
+      '</div>';
+  }
+  list.innerHTML = html;
+
+  var btns = list.querySelectorAll('.btn-del');
+  for (var k = 0; k < btns.length; k++) {
+    btns[k].addEventListener('click', function() {
+      deleteItem(this.getAttribute('data-id'));
+    });
+  }
+}
+
+function showError(msg) {
+  var el = document.getElementById('inp-error');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function addItem() {
+  var name = document.getElementById('inp-name').value.trim();
+  var date = document.getElementById('inp-date').value;
+  if (!name) { showError('재료명을 입력해 주세요.'); return; }
+  if (!date) { showError('유통기한을 선택해 주세요.'); return; }
+  showError('');
+  items.push({ id: String(Date.now()), name: name, date: date });
+  save();
+  render();
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-date').value = '';
+  document.getElementById('inp-name').focus();
+}
+
+function deleteItem(id) {
+  items = items.filter(function(x) { return x.id !== id; });
+  save();
+  render();
+}
+
+document.getElementById('btn-add').addEventListener('click', addItem);
+document.getElementById('inp-name').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('inp-date').focus();
+});
+document.getElementById('inp-date').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addItem();
+});
+
+function setTab(id, tab) {
+  currentTab = tab;
+  document.getElementById('tab-all').className = 'tab';
+  document.getElementById('tab-urgent').className = 'tab';
+  document.getElementById('tab-soon').className = 'tab';
+  document.getElementById(id).className = 'tab active';
+  render();
+}
+document.getElementById('tab-all').addEventListener('click', function() { setTab('tab-all', 'all'); });
+document.getElementById('tab-urgent').addEventListener('click', function() { setTab('tab-urgent', 'urgent'); });
+document.getElementById('tab-soon').addEventListener('click', function() { setTab('tab-soon', 'soon'); });
+
+document.getElementById('btn-export').addEventListener('click', function() {
+  var blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pantry_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+});
+
+document.getElementById('inp-file').addEventListener('change', function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error('not array');
+      items = data;
+      save();
+      render();
+    } catch (err) {
+      showError('올바른 JSON 파일이 아닙니다.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+render();
+</script>
+</body>
+</html>
